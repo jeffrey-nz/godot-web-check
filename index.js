@@ -320,6 +320,22 @@ class Run {
       if (s.press) await p.page.mouse.click(...at, { delay: 50 }); else await p.page.touchscreen.tap(...at);
       did = `${s.press ? 'pressing' : 'touching'} ${name}`;
     }
+    if (s.drag) {
+      const ends = [];
+      for (const end of [s.drag, s.to]) {
+        const at = Array.isArray(end) ? end : await this.centre(p, end);
+        if (!at) return;
+        ends.push(at);
+      }
+      const { mouse } = p.page;
+      await mouse.move(...ends[0]);
+      await mouse.down();
+      await sleep(50);
+      await mouse.move(...ends[1], { steps: 10 });
+      await sleep(50);
+      await mouse.up();
+      did = `dragging ${s.drag} to ${s.to}`;
+    }
     if (s.fingers) {
       const touchPoints = [];
       for (const f of s.points || []) {

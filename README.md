@@ -114,6 +114,7 @@ Each case gets a fresh browser profile, so there are no saves from the case befo
 | `{"touch": "start"}` | Taps it with a finger. |
 | `{"key": "Escape"}` | Presses a key, by [its browser name](https://developer.mozilla.org/docs/Web/API/UI_Events/Keyboard_event_key_values). |
 | `{"click": [x, y]}`, `{"tap": [x, y]}` | The same at a place on the page. |
+| `{"drag": "card", "to": "slot"}` | Drags with the mouse button held. Each end is a control you reported, or `[x, y]`. |
 | `{"fingers": "start", "points": [...]}` | Several fingers at once: `start`, `move`, `end` or `cancel`. `points` lists every finger still down, each `{"at": "stick", "dx": 40, "id": 1}` or `{"xy": [x, y], "id": 2}`. |
 | `{"reload": true}` | Loads the page again. Saves in `user://` should survive it. |
 | `{"until": {...}}` | Waits for a status. It can be added to any step above. |

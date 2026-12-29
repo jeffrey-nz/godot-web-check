@@ -11,7 +11,7 @@ if (fault === 'error') console.error('SCRIPT ERROR: Invalid call.');
 if (fault === 'warning') { console.error('WARNING: only a warning'); console.error('   at: somewhere (file.gd:3)'); }
 if (fault === 'missing') fetch('gone.pck');
 if (fault === 'badjson') console.log('STATUS {"half');
-const s = { screen: 'title', start: [100, 100, 80, 40], fps: Number(q.get('fps') || 60), fingers: 0, visits: 1 + Number(localStorage.v || 0) };
+const s = { screen: 'title', start: [100, 100, 80, 40], card: [20, 200, 40, 40], slot: [200, 400, 60, 60], dropped: false, fps: Number(q.get('fps') || 60), fingers: 0, visits: 1 + Number(localStorage.v || 0) };
 localStorage.v = s.visits;
 s.inset = parseFloat(getComputedStyle(document.getElementById('n')).paddingTop);
 s.standalone = navigator.standalone === true;
@@ -20,6 +20,12 @@ const beep = () => { ctx = ctx || new AudioContext(); const o = ctx.createOscill
   g.gain.value = fault === 'mute' ? 0 : 0.3; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.05); };
 const hit = (e) => { if (e.clientX >= 100 && e.clientX <= 180 && e.clientY >= 100 && e.clientY <= 140 && fault !== 'dead') { s.screen = 'game'; s.start = []; beep(); } };
 c.addEventListener('click', hit);
+// The card follows the mouse while the button is held, and lands if it is let go over the slot.
+const over = (e, [x, y, w, h]) => e.clientX >= x && e.clientX <= x + w && e.clientY >= y && e.clientY <= y + h;
+let held = false;
+c.addEventListener('mousedown', (e) => { held = over(e, s.card); });
+c.addEventListener('mousemove', (e) => { if (held) s.card = [e.clientX - 20, e.clientY - 20, 40, 40]; });
+c.addEventListener('mouseup', () => { s.dropped = held && over({ clientX: s.card[0] + 20, clientY: s.card[1] + 20 }, s.slot); held = false; });
 for (const t of ['touchstart', 'touchend']) c.addEventListener(t, (e) => { s.fingers = e.touches.length; });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') s.screen = 'paused'; });
 if (fault !== 'nostatus') setInterval(() => console.log('STATUS ' + JSON.stringify(s)), 50);

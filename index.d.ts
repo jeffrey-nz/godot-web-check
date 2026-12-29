@@ -27,6 +27,8 @@ export interface Step {
   key?: string;
   press?: string;
   touch?: string;
+  drag?: string | [number, number];
+  to?: string | [number, number];
   fingers?: 'start' | 'move' | 'end' | 'cancel';
   points?: Finger[];
   reload?: boolean;

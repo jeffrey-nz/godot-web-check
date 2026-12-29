@@ -17,7 +17,10 @@ const failed = (r) => r.results.filter((x) => x.verdict === 'fail').map((x) => `
 test('a game that works passes, step by step', async () => {
   const r = await play([
     { name: 'play', until: { screen: 'title' }, steps: [
-      { audio: 'silent' }, { canvas: 'covers' }, { press: 'start', until: { screen: 'game' } }, { audio: 'plays' },
+      { audio: 'silent' }, { canvas: 'covers' },
+      { drag: 'card', to: [300, 220], until: { card: [280, 200, 40, 40], dropped: false } },
+      { drag: [300, 220], to: 'slot', until: { dropped: true } },
+      { press: 'start', until: { screen: 'game' } }, { audio: 'plays' },
       { key: 'Escape', until: { screen: 'paused' } }, { reload: true, until: { screen: 'title', visits: 2 } }],
     expect: [{ key: 'fps', ge: 30 }] },
     { name: 'phone', iphone: true, standalone: true, width: 390, height: 844, safeArea: [0, 47, 0, 34],

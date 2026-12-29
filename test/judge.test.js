@@ -47,6 +47,10 @@ test('a config with a slip in it is refused', () => {
   assert.match(bad({ name: 'a', stpes: [] }), /stpes/);
   assert.match(bad({ name: 'a', steps: [{ pres: 'x' }] }), /pres/);
   assert.match(bad({ name: 'a', steps: [{ touch: 'x' }] }), /mobile/);
+  assert.equal(bad({ name: 'a', steps: [{ drag: 'x', to: [1, 2] }] }), '');
+  for (const s of [{ drag: 'x' }, { to: 'x' }, { drag: 'x', to: [1] }, { drag: true, to: 'x' }]) {
+    assert.match(bad({ name: 'a', steps: [s] }), /"drag" and "to"/);
+  }
   assert.match(bad({ name: '../a' }), /name/);
   assert.match(problems({ cases: [{ name: 'a' }, { name: 'a' }] }).join(), /twice/);
 });
