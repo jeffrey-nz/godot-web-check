@@ -1,6 +1,6 @@
 {
   "name": "godot-web-check",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Plays a Godot web export in headless Chrome and says what is broken: does it start, is a file missing, does the button work, does sound reach the speakers. Command line and API.",
   "type": "module",
   "main": "index.js",
