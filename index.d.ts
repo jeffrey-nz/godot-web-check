@@ -25,6 +25,8 @@ export interface Step {
   click?: [number, number];
   tap?: [number, number];
   key?: string;
+  pad?: 'a' | 'b' | 'x' | 'y' | 'lb' | 'rb' | 'lt' | 'rt' | 'back' | 'start' | 'l3' | 'r3'
+    | 'dpad-up' | 'dpad-down' | 'dpad-left' | 'dpad-right';
   press?: string;
   touch?: string;
   drag?: string | [number, number];

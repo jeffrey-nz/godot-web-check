@@ -11,7 +11,7 @@ if (fault === 'error') console.error('SCRIPT ERROR: Invalid call.');
 if (fault === 'warning') { console.error('WARNING: only a warning'); console.error('   at: somewhere (file.gd:3)'); }
 if (fault === 'missing') fetch('gone.pck');
 if (fault === 'badjson') console.log('STATUS {"half');
-const s = { screen: 'title', start: [100, 100, 80, 40], card: [20, 200, 40, 40], slot: [200, 400, 60, 60], dropped: false, fps: Number(q.get('fps') || 60), fingers: 0, visits: 1 + Number(localStorage.v || 0) };
+const s = { screen: 'title', start: [100, 100, 80, 40], card: [20, 200, 40, 40], slot: [200, 400, 60, 60], dropped: false, fps: Number(q.get('fps') || 60), fingers: 0, pad: '', padConnected: false, visits: 1 + Number(localStorage.v || 0) };
 localStorage.v = s.visits;
 s.inset = parseFloat(getComputedStyle(document.getElementById('n')).paddingTop);
 s.standalone = navigator.standalone === true;
@@ -27,6 +27,12 @@ c.addEventListener('mousedown', (e) => { held = over(e, s.card); });
 c.addEventListener('mousemove', (e) => { if (held) s.card = [e.clientX - 20, e.clientY - 20, 40, 40]; });
 c.addEventListener('mouseup', () => { s.dropped = held && over({ clientX: s.card[0] + 20, clientY: s.card[1] + 20 }, s.slot); held = false; });
 for (const t of ['touchstart', 'touchend']) c.addEventListener(t, (e) => { s.fingers = e.touches.length; });
+addEventListener('gamepadconnected', () => { s.padConnected = true; });
+// Read the pad the way Godot does: poll it in the loop, by the standard mapping's button numbers.
+const PAD_NAMES = ['a','b','x','y','lb','rb','lt','rt','back','start','l3','r3','dpad-up','dpad-down','dpad-left','dpad-right'];
+setInterval(() => { const g = navigator.getGamepads && navigator.getGamepads()[0];
+  if (g) { const down = g.buttons.map((b, i) => b.pressed ? PAD_NAMES[i] : '').filter(Boolean).join('+');
+    if (down) s.pad = down; } }, 16);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') s.screen = 'paused'; });
 if (fault !== 'nostatus') setInterval(() => console.log('STATUS ' + JSON.stringify(s)), 50);
 </script>

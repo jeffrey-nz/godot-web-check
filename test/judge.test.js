@@ -52,6 +52,8 @@ test('a config with a slip in it is refused', () => {
     assert.match(bad({ name: 'a', steps: [s] }), /"drag" and "to"/);
   }
   assert.match(bad({ name: '../a' }), /name/);
+  assert.equal(bad({ name: 'a', steps: [{ pad: 'dpad-up' }] }), '');
+  assert.match(bad({ name: 'a', steps: [{ pad: 'jump' }] }), /"pad" is one of a, b/);
   assert.match(problems({ cases: [{ name: 'a' }, { name: 'a' }] }).join(), /twice/);
 });
 

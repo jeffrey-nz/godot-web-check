@@ -4,7 +4,7 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { serve } from './lib/server.js';
 import { get, holds, judge, problems } from './lib/judge.js';
-import { TAP, HEARD, STANDALONE, CANVAS, contextOptions } from './lib/inject.js';
+import { TAP, PAD, HEARD, STANDALONE, CANVAS, contextOptions } from './lib/inject.js';
 import { watchCpu } from './lib/busy.js';
 
 export { serve, judge, holds, problems };
@@ -120,6 +120,7 @@ class Run {
     const p = { name: c.name, page, context, view, status: null, heard: 0, errors: [], warnings: [], lines: [], busiest: 0 };
     p.cdp = await context.newCDPSession(page);
     await page.addInitScript(TAP);
+    await page.addInitScript(PAD);
     if (c.standalone) await page.addInitScript(STANDALONE);
     if (c.safeArea) {
       const [left, top, right, bottom] = c.safeArea;
@@ -309,6 +310,17 @@ class Run {
     if (s.click) { await p.page.mouse.click(...s.click); did = `clicking ${s.click}`; }
     if (s.tap) { await p.page.touchscreen.tap(...s.tap); did = `tapping ${s.tap}`; }
     if (s.key) { await p.page.keyboard.press(s.key, { delay: 50 }); did = `the key ${s.key}`; }
+    if (s.pad) {
+      // Connect first and give the game a moment to start listening, then hold the button long enough
+      // for a frame or two to see it down, as a finger would.
+      const press = (down) => this.look(p, `window.__godotWebCheck.pad(${JSON.stringify(s.pad)}, ${down})`);
+      await press(false);
+      await sleep(100);
+      await press(true);
+      await sleep(150);
+      await press(false);
+      did = `the pad button ${s.pad}`;
+    }
     if (s.reload) {
       p.status = null;   // so that an "until" waits for the new page's own
       await p.page.reload({ waitUntil: 'domcontentloaded' });
